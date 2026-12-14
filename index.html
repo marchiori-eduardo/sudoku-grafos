@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Resolução de Sudoku por coloração de grafos (DSatur com backtracking) — Matemática Discreta, UTFPR.">
+  <meta name="theme-color" content="#1e3a8a">
+  <title>Sudoku como Coloração de Grafos</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><circle cx='30' cy='30' r='11' fill='%23ef4444'/><circle cx='70' cy='30' r='11' fill='%2322c55e'/><circle cx='30' cy='70' r='11' fill='%23eab308'/><circle cx='70' cy='70' r='11' fill='%233b82f6'/><path d='M30 30L70 30L30 70L70 70M30 30L70 70' stroke='white' stroke-width='4' fill='none'/></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>Sudoku <span class="como">como</span> Coloração de Grafos</h1>
+      <p class="sub">81 vértices · 810 arestas · 9 cores — resolvido com <strong>DSatur + backtracking</strong></p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ===================== COLUNA ESQUERDA ===================== -->
+    <section class="coluna-tabuleiro">
+      <div class="cartao controles" aria-label="Controles">
+        <div class="campo">
+          <label for="pistasRange">Pistas iniciais: <output id="pistasValor">30</output></label>
+          <div class="pistas-linha">
+            <input type="range" id="pistasRange" min="17" max="81" value="30">
+            <input type="number" id="pistasNum" min="17" max="81" value="30" inputmode="numeric" aria-label="Quantidade de pistas">
+          </div>
+          <label class="check"><input type="checkbox" id="unica"> Exigir solução única <span class="dica" title="Só remove uma pista se o tabuleiro continuar com exatamente uma solução. Abaixo de ~22 pistas isso raramente é possível.">?</span></label>
+        </div>
+
+        <div class="campo">
+          <label for="algoritmo">Algoritmo de coloração</label>
+          <select id="algoritmo">
+            <option value="dsatur" selected>DSatur + backtracking (recomendado)</option>
+            <option value="sequencial">Backtracking sequencial (ordem fixa)</option>
+            <option value="guloso">DSatur guloso (sem retrocesso)</option>
+          </select>
+        </div>
+
+        <div class="botoes">
+          <button id="btnGerar" class="btn primario">🎲 Gerar tabuleiro</button>
+          <button id="btnResolver" class="btn sucesso">⚡ Resolver</button>
+          <button id="btnAnimar" class="btn">▶ Animar coloração</button>
+          <button id="btnLimpar" class="btn">↺ Limpar</button>
+        </div>
+      </div>
+
+      <div class="cartao tabuleiro-cartao">
+        <div id="tabuleiro" class="tabuleiro" role="grid" aria-label="Tabuleiro de Sudoku"></div>
+
+        <div id="painelAnimacao" class="painel-animacao" hidden>
+          <div class="anim-info"><span id="animPasso">0</span> / <span id="animTotal">0</span> passos</div>
+          <input type="range" id="animProgresso" min="0" max="0" value="0" aria-label="Progresso da animação">
+          <div class="anim-controles">
+            <button id="animPausar" class="btn pequeno">⏸ Pausar</button>
+            <label class="vel">Velocidade <input type="range" id="animVelocidade" min="1" max="10" value="5"></label>
+            <button id="animPular" class="btn pequeno">⏭ Concluir</button>
+          </div>
+        </div>
+
+        <div id="teclado" class="teclado" aria-label="Teclado numérico">
+          <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
+          <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
+          <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
+          <button data-n="0" class="apagar" aria-label="Apagar">⌫</button>
+        </div>
+
+        <div class="legenda">
+          <span><i class="amostra pista"></i>Pista (vértice pré-colorido)</span>
+          <span><i class="amostra algoritmo"></i>Encontrado pelo algoritmo</span>
+          <span><i class="amostra manual"></i>Preenchido por você</span>
+          <label class="check"><input type="checkbox" id="modoCores"> Mostrar como cores</label>
+        </div>
+        <p id="mensagem" class="mensagem" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===================== COLUNA DIREITA ===================== -->
+    <section class="coluna-info">
+      <div class="cartao">
+        <h2>Resultado</h2>
+        <div class="metricas">
+          <div class="metrica destaque"><span class="rotulo">Tempo do algoritmo</span><span id="mTempo" class="valor">—</span></div>
+          <div class="metrica"><span class="rotulo">Tentativas</span><span id="mTentativas" class="valor">—</span></div>
+          <div class="metrica"><span class="rotulo">Retrocessos</span><span id="mRetrocessos" class="valor">—</span></div>
+          <div class="metrica"><span class="rotulo">Arestas válidas</span><span id="mArestas" class="valor">—</span></div>
+        </div>
+        <div id="validacao" class="validacao"></div>
+        <div class="botoes linha">
+          <button id="btnUnicidade" class="btn">🔍 Verificar unicidade</button>
+          <button id="btnComparar" class="btn">📊 Comparar algoritmos</button>
+        </div>
+        <div id="comparacao" class="comparacao"></div>
+      </div>
+
+      <div class="cartao">
+        <div class="titulo-linha">
+          <h2>O grafo</h2>
+          <div class="segmentado" role="group" aria-label="Disposição do grafo">
+            <button data-layout="circular" class="ativo">Circular</button>
+            <button data-layout="tabuleiro">Tabuleiro</button>
+          </div>
+        </div>
+        <canvas id="canvasGrafo" class="canvas-grafo" aria-label="Visualização do grafo do Sudoku"></canvas>
+        <div class="filtros-arestas">
+          <label class="check"><input type="checkbox" data-tipo="linha" checked><i class="linha-cor linha"></i>linha</label>
+          <label class="check"><input type="checkbox" data-tipo="coluna" checked><i class="linha-cor coluna"></i>coluna</label>
+          <label class="check"><input type="checkbox" data-tipo="bloco" checked><i class="linha-cor bloco"></i>bloco</label>
+        </div>
+        <div id="infoVertice" class="info-vertice">Toque em uma célula ou em um vértice para ver seus 20 vizinhos.</div>
+        <div id="paleta" class="paleta"></div>
+      </div>
+
+      <details class="cartao teoria">
+        <summary><h2>Como funciona?</h2></summary>
+        <h3>Sudoku como grafo</h3>
+        <p>Cada uma das <strong>81 células</strong> é um vértice. Dois vértices são ligados por uma aresta quando estão na mesma <em>linha</em>, <em>coluna</em> ou <em>bloco 3×3</em>. Cada vértice tem exatamente <strong>20 vizinhos</strong> (8 da linha + 8 da coluna + 4 restantes do bloco), então o grafo é <strong>20-regular</strong> e tem 81·20/2 = <strong>810 arestas</strong>.</p>
+        <p>Os números 1–9 são <strong>cores</strong>. Resolver o Sudoku é encontrar uma <strong>coloração própria</strong> com 9 cores (vértices vizinhos com cores diferentes) que respeite as pistas. Cada linha, coluna e bloco é um <em>clique</em> K₉, logo o número cromático é exatamente χ(G) = 9.</p>
+        <h3>DSatur + backtracking</h3>
+        <p>O <strong>grau de saturação</strong> de um vértice é o número de cores diferentes já usadas por seus vizinhos. O DSatur sempre colore primeiro o vértice <strong>mais saturado</strong> (o mais restrito), desempatando pelo maior número de vizinhos ainda sem cor. Ele tenta as cores disponíveis; se um vértice ficar sem nenhuma cor possível, o algoritmo <strong>retrocede</strong> e troca uma escolha anterior.</p>
+        <ol>
+          <li>Aplicar as pistas (vértices pré-coloridos).</li>
+          <li>Escolher o vértice sem cor de maior saturação.</li>
+          <li>Para cada cor não usada pelos vizinhos: colorir e repetir o passo 2.</li>
+          <li>Se nenhuma cor serve: desfazer (backtrack) e tentar a próxima cor.</li>
+          <li>Quando todos os vértices estão coloridos: solução encontrada.</li>
+        </ol>
+        <h3>Validação</h3>
+        <p>A solução é conferida percorrendo as <strong>810 arestas</strong>: para cada aresta {u, v}, as cores de u e v devem ser diferentes. Também conferimos que todos os 81 vértices têm cor de 1 a 9 e que nenhuma pista foi alterada.</p>
+        <h3>Geração</h3>
+        <p>Primeiro geramos uma coloração completa aleatória (DSatur com cores em ordem aleatória) e depois apagamos células aleatórias até sobrar a quantidade de pistas escolhida. Como as pistas vêm de uma solução válida, sempre existe pelo menos uma solução. Com “solução única”, uma célula só é apagada se o tabuleiro continuar com uma única solução.</p>
+        <p class="nota">Curiosidade: em 2012 provou-se que são necessárias pelo menos <strong>17 pistas</strong> para um Sudoku ter solução única.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    Atividade 4 — Matemática Discreta · UTFPR · <a href="https://github.com/marchiori-eduardo/sudoku-grafos" id="linkRepo" target="_blank" rel="noopener">código-fonte</a>
+  </footer>
+
+  <script src="js/grafo.js"></script>
+  <script src="js/algoritmos.js"></script>
+  <script src="js/gerador.js"></script>
+  <script src="js/visualGrafo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
