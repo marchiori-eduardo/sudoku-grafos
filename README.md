@@ -4,6 +4,7 @@ Atividade 4 de Matemática Discreta (UTFPR). O Sudoku 9×9 é modelado como um g
 
 🔗 **Acesse:** https://marchiori-eduardo.github.io/sudoku-grafos/
 📄 **Relatório:** [RELATORIO.md](RELATORIO.md)
+👥 **Alunos:** Eduardo Lima Marchiori, Arthur Maldonado Silvestre e Eiji Hirahata Felix de Sa
 
 ## Funcionalidades
 

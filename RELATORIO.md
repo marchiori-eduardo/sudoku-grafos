@@ -1,7 +1,7 @@
 # Relatório — Atividade 4: Sudoku como Coloração de Grafos
 
 **Disciplina:** Matemática Discreta — UTFPR
-**Aluno(s):** _preencher_
+**Alunos:** Eduardo Lima Marchiori, Arthur Maldonado Silvestre e Eiji Hirahata Felix de Sa
 **Data:** 15/12/2026
 **Produto:** https://marchiori-eduardo.github.io/sudoku-grafos/ · **Código-fonte:** https://github.com/marchiori-eduardo/sudoku-grafos
 
