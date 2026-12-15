@@ -3,7 +3,8 @@
  *
  * Duas disposições:
  *  - 'circular':  os 81 vértices em um círculo, agrupados por bloco 3x3.
- *                 As 810 arestas viram cordas e formam um padrão bonito.
+ *                 Arestas de linha e coluna viram cordas; as de bloco, arcos
+ *                 voltados para o centro.
  *  - 'tabuleiro': cada vértice na posição da sua célula. Arestas de linha e
  *                 coluna são desenhadas como arcos (para não se sobreporem)
  *                 e arestas de bloco como segmentos retos.
@@ -69,6 +70,14 @@
         const cx = t === 'linha' ? mx : mx - off;
         const cy = t === 'linha' ? my - off : my;
         ctx.quadraticCurveTo(cx, cy, x2, y2);
+      } else if (layout === 'circular' && t === 'bloco') {
+        // vértices do mesmo bloco são vizinhos no círculo: a corda reta ficaria
+        // escondida atrás deles, então a aresta é um arco puxado para o centro
+        const c = largura / 2;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const r = Math.hypot(mx - c, my - c) || 1;
+        const puxa = raio * 3 + Math.hypot(x2 - x1, y2 - y1) * 0.9;
+        ctx.quadraticCurveTo(mx + ((c - mx) / r) * puxa, my + ((c - my) / r) * puxa, x2, y2);
       } else {
         ctx.lineTo(x2, y2);
       }
@@ -94,7 +103,9 @@
           tracarAresta(arestas[i][0], arestas[i][1], t);
         }
         ctx.strokeStyle = COR_TIPO[t];
-        ctx.globalAlpha = alfaBase;
+        // os arcos de bloco são curtos: precisam de mais opacidade para aparecer
+        const realce = layout === 'circular' && t === 'bloco' ? 4 : 1;
+        ctx.globalAlpha = alfaBase * realce;
         ctx.stroke();
       }
       ctx.globalAlpha = 1;

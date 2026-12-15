@@ -12,6 +12,7 @@
   --primaria-2: #2b50c0;
   --sucesso: #15803d;
   --perigo: #dc2626;
+  --aviso: #b45309;
 
   --pista-fundo: #e8ecf3;
   --pista-texto: #0f172a;
@@ -47,6 +48,9 @@
     --selecao: #854d0e;
     --vizinho: #3b2f13;
     --conflito: #7f1d1d;
+    --sucesso: #22c55e;
+    --perigo: #f87171;
+    --aviso: #fbbf24;
     --sombra: 0 1px 2px rgba(0, 0, 0, .4);
   }
 }
@@ -143,7 +147,7 @@ select { width: 100%; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.primario { background: var(--primaria); border-color: var(--primaria); color: #fff; }
 .btn.primario:hover:not(:disabled) { background: var(--primaria-2); }
-.btn.sucesso { background: var(--sucesso); border-color: var(--sucesso); color: #fff; }
+.btn.sucesso { background: #15803d; border-color: #15803d; color: #fff; }
 .btn.sucesso:hover:not(:disabled) { background: #16a34a; }
 .btn.pequeno { padding: 6px 10px; font-size: .85rem; }
 
@@ -267,6 +271,13 @@ select { width: 100%; }
 .validacao .selo.ok { background: color-mix(in srgb, var(--sucesso) 14%, var(--cartao)); color: var(--sucesso); }
 .validacao .selo.erro { background: color-mix(in srgb, var(--perigo) 14%, var(--cartao)); color: var(--perigo); }
 .validacao ul { margin: 8px 0 0; padding-left: 20px; color: var(--texto-2); }
+
+/* ---------- unicidade ---------- */
+.unicidade { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--borda); font-size: .9rem; font-weight: 600; }
+.unicidade:empty { display: none; }
+.unicidade.ok { color: var(--sucesso); border-color: var(--sucesso); }
+.unicidade.varias { color: var(--aviso); border-color: var(--aviso); }
+.unicidade.erro { color: var(--perigo); border-color: var(--perigo); }
 
 /* ---------- comparação ---------- */
 .comparacao:empty { display: none; }

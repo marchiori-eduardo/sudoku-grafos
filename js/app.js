@@ -181,6 +181,7 @@
       carregarPistas(g.tabuleiro);
       limparMetricas();
       $('#comparacao').innerHTML = '';
+      mostrarUnicidade('');
       render(new Set(g.tabuleiro.map((c, i) => (c ? i : -1)).filter((i) => i >= 0)));
       if (unica && !g.alvoAtingido) {
         mensagem(`Com solução única só foi possível chegar a ${g.pistas} pistas (pedido: ${g.pedido}). ` +
@@ -351,12 +352,19 @@
   }
 
   // ----------------------------------------------------------- unicidade e comparação
+  function mostrarUnicidade(texto, tipo = '') {
+    const el = $('#unicidade');
+    el.textContent = texto;
+    el.className = 'unicidade' + (tipo ? ' ' + tipo : '');
+  }
+
   function checarUnicidade() {
     const u = verificarUnicidade(est.pistas, LIMITE_TENTATIVAS);
-    if (u.abortado) mensagem('Não foi possível concluir a verificação (limite de tentativas).', 'erro');
-    else if (u.solucoes === 1) mensagem(`✓ Solução única! Verificado em ${fmtTempo(u.tempoMs)} (busca exaustiva por uma 2ª coloração).`, 'ok');
-    else if (u.solucoes >= 2) mensagem(`Este tabuleiro tem MAIS de uma solução (encontradas pelo menos 2 colorações diferentes, em ${fmtTempo(u.tempoMs)}).`);
-    else mensagem('Este tabuleiro não tem solução.', 'erro');
+    const tempo = fmtTempo(u.tempoMs);
+    if (u.abortado) mostrarUnicidade('Não foi possível concluir a verificação (limite de tentativas).', 'erro');
+    else if (u.solucoes === 1) mostrarUnicidade(`✓ Solução única: não existe uma segunda coloração. Verificado em ${tempo}.`, 'ok');
+    else if (u.solucoes >= 2) mostrarUnicidade(`Mais de uma solução: foram encontradas 2 colorações diferentes em ${tempo}.`, 'varias');
+    else mostrarUnicidade('Este tabuleiro não tem solução.', 'erro');
   }
 
   function medir(alg) {
